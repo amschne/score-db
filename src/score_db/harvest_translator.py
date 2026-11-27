@@ -307,6 +307,52 @@ def gsi_conventional_obs_translator(harvested_data):
     
     return result
 
+def gsi_minimization_translator(harvested_data):
+    """Expected output from gsi_minimization harvester
+    GSIMinimizationStat = namedtuple(
+        'GSIMinimizationStat', [
+            'datetime',
+            'ensemble_member',
+            'outer_loop', # GSI outer loop number (jiter)
+            'statistic',
+            'value',
+            'longname',
+        ]
+    )
+    """
+    if harvested_data.ensemble_member == 'control':
+        ensemble_member = None
+    else:
+        try:
+            ensemble_member = int(harvested_data.ensemble_member)
+        except ValueError:
+            warnings.warn('could not convert harvested_data.ensemble_member '
+                          f'{harvested_data.ensemble_member} to int, storing '
+                          f'as NoneType')
+            ensemble_member = None
+
+    return MetricTableData(
+        f"gsi_{harvested_data.statistic}_outer_loop_"
+        f"{harvested_data.outer_loop}",
+        'global',
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        harvested_data.value,
+        harvested_data.datetime,
+        None,
+        ensemble_member,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    )
+
 def soca_diags_translator(harvested_data):
     """Expected output from soca_diags harvester
     HarvestedData = namedtuple('HarvestedData',

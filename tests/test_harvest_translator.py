@@ -1,7 +1,8 @@
 from collections import namedtuple
 from datetime import datetime
 
-from score_db.harvest_translator import daily_bfg_translator
+from score_db.harvest_translator import (daily_bfg_translator,
+                                         gsi_minimization_translator)
 
 MEDIANTIME = datetime(2025, 1, 1, 12)
 
@@ -46,3 +47,19 @@ def test_daily_bfg_translator_background_with_no_mask():
     assert result.name == 'mean_tmp2m_bg'
     assert result.region_name == 'global'
     assert result.usage is None
+
+
+GSIMinimizationStat = namedtuple('GSIMinimizationStat', [
+    'datetime', 'ensemble_member', 'outer_loop', 'statistic', 'value',
+    'longname'])
+
+
+def test_gsi_minimization_translator():
+    result = gsi_minimization_translator(GSIMinimizationStat(
+        MEDIANTIME, 'control', 2, 'probable_error', 1, 'step size error'))
+
+    assert result.name == 'gsi_probable_error_outer_loop_2'
+    assert result.region_name == 'global'
+    assert result.value == 1
+    assert result.cycletime == MEDIANTIME
+    assert result.ensemble_member is None
