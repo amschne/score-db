@@ -40,6 +40,10 @@ translator_registry = {
         'translate harvest values from soca_diags harvester',
         harvest_translator.soca_diags_translator
     ),
+    'gsi_ozone': TranslatorHandler(
+        'translate harvest values from gsi_ozone harvester',
+        harvest_translator.gsi_ozone_translator
+    ),
 }
 
 valid_translators = list(translator_registry.keys())

@@ -348,3 +348,56 @@ def soca_diags_translator(harvested_data):
     )
     
     return result
+
+
+def gsi_ozone_translator(harvested_data):
+    """Expected output from the score-hv gsi_ozone harvester
+    HarvestedData = namedtuple('HarvestedData', [
+        'datetime', 'ensemble_member', 'iteration', 'record', 'sensor',
+        'level', 'usage', 'statistic', 'value', 'longname'])
+
+    metric names, by record:
+        level:   <statistic>_ozone_<sensor>_GSIstage_<iteration>
+                 (level = GSI ozone level index, 0 for total column;
+                 usage = asm or mon)
+        summary: <statistic>_ozone_summary_<sensor>_GSIstage_<iteration>
+        total:   <statistic>_ozone_total_GSIstage_<iteration>
+    """
+    stage = f'GSIstage_{harvested_data.iteration}'
+    if harvested_data.record == 'level':
+        name = (f'{harvested_data.statistic}_ozone_{harvested_data.sensor}_'
+                f'{stage}')
+        level = str(harvested_data.level)
+    elif harvested_data.record == 'summary':
+        name = (f'{harvested_data.statistic}_ozone_summary_'
+                f'{harvested_data.sensor}_{stage}')
+        level = None
+    elif harvested_data.record == 'total':
+        name = f'{harvested_data.statistic}_ozone_total_{stage}'
+        level = None
+    else:
+        raise ValueError(f'unknown gsi_ozone record: {harvested_data.record}')
+
+    if harvested_data.ensemble_member == 'control':
+        ensemble_member = None
+    else:
+        try:
+            ensemble_member = int(harvested_data.ensemble_member)
+        except ValueError:
+            warnings.warn('could not convert ensemble_member '
+                          f'{harvested_data.ensemble_member} to int, storing '
+                          'as NoneType')
+            ensemble_member = None
+
+    return MetricTableData(
+        name,
+        'global', None, None, None, None, # region
+        None, None, # elevation, elevation_unit
+        harvested_data.value,
+        harvested_data.datetime,
+        None, # forecast_hour
+        ensemble_member,
+        level,
+        harvested_data.usage,
+        None, None, None, None, # sat meta
+    )
