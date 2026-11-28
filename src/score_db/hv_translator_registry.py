@@ -36,6 +36,10 @@ translator_registry = {
         'translate harvest values from gsi_conventional_obs harvester',
         harvest_translator.gsi_conventional_obs_translator
     ),
+    'gsi_obs_summary': TranslatorHandler(
+        'translate harvest values from gsi_obs_summary harvester',
+        harvest_translator.gsi_obs_summary_translator
+    ),
     'soca_diags': TranslatorHandler(
         'translate harvest values from soca_diags harvester',
         harvest_translator.soca_diags_translator
