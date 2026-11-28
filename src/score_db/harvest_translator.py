@@ -294,6 +294,41 @@ def gsi_conventional_obs_translator(harvested_data):
     
     return result
 
+def gsi_ensemble_member(ensemble_member):
+    """'control' -> None, otherwise the member number"""
+    if ensemble_member == 'control':
+        return None
+    try:
+        return int(ensemble_member)
+    except ValueError:
+        warnings.warn(f'could not convert ensemble_member {ensemble_member} '
+                      'to int, storing as NoneType')
+        return None
+
+
+def gsi_obs_summary_translator(harvested_data):
+    """Expected output from the score-hv gsi_obs_summary harvester
+    HarvestedData = namedtuple('HarvestedData', [
+        'datetime', 'ensemble_member', 'obs_type', 'iteration', 'statistic',
+        'value', 'units', 'longname'])
+
+    metric name: <statistic>_obs_summary_<obs_type>_GSIstage_<iteration>,
+    e.g. nassim_obs_summary_gps_bnd_GSIstage_1
+    """
+    return MetricTableData(
+        f'{harvested_data.statistic}_obs_summary_{harvested_data.obs_type}'
+        f'_GSIstage_{harvested_data.iteration}',
+        'global', None, None, None, None, # region
+        None, None, # elevation, elevation_unit
+        harvested_data.value,
+        harvested_data.datetime,
+        None, # forecast_hour
+        gsi_ensemble_member(harvested_data.ensemble_member),
+        None, # level
+        None, # usage
+        None, None, None, None, # sat meta
+    )
+
 def soca_diags_translator(harvested_data):
     """Expected output from soca_diags harvester
     HarvestedData = namedtuple('HarvestedData',
